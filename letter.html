@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Romantic Letter</title>
+  <style>
+    :root {
+      --ink: #33283a;
+      --rose: #b83b5e;
+      --deep-rose: #7f263d;
+      --blush: #f6ccd5;
+      --paper: #fffaf3;
+      --paper-edge: #ead7bd;
+      --green: #6f8d7a;
+      --gold: #d7aa49;
+      --shadow: rgba(48, 25, 38, 0.22);
+    }
+
+    
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--ink);
+
+  background: url('./bg.jpeg') no-repeat center center/cover;
+}
+
+
+    
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.82) 0 2px, transparent 3px),
+        radial-gradient(circle, rgba(215, 170, 73, 0.22) 0 1px, transparent 2px);
+      background-position: 0 0, 34px 44px;
+      background-size: 82px 82px, 104px 104px;
+      pointer-events: none;
+    }
+
+    .romance-app {
+      width: min(100%, 980px);
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 12px;
+      padding: 16px 18px 28px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 56px;
+    }
+
+    .open-button,
+    .reset-button {
+      border: 0;
+      cursor: pointer;
+      font: 700 15px/1.1 Arial, sans-serif;
+      letter-spacing: 0;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .open-button {
+      min-width: 180px;
+      min-height: 48px;
+      padding: 0 24px;
+      color: #fff;
+      background: var(--deep-rose);
+      border-radius: 999px;
+      box-shadow: 0 12px 28px var(--shadow);
+    }
+
+    .open-button:hover,
+    .reset-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px var(--shadow);
+    }
+
+    .open-button:active,
+    .reset-button:active {
+      transform: translateY(0);
+    }
+
+    .stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 880px;
+      padding-bottom: 30px;
+      perspective: 1200px;
+    }
+
+    .envelope-scene {
+      position: relative;
+      width: min(94vw, 760px);
+      height: 850px;
+      min-height: 850px;
+      display: grid;
+      place-items: end center;
+      isolation: isolate;
+    }
+
+    .letter {
+      position: absolute;
+      left: 50%;
+      bottom: 110px;
+      z-index: 2;
+      width: min(90vw, 640px);
+      min-height: 690px;
+      max-height: 720px;
+      overflow-y: auto;
+      padding: 50px 54px 52px;
+      background:
+        radial-gradient(circle at 50% 0, rgba(255, 255, 255, 0.92), transparent 30%),
+        linear-gradient(90deg, rgba(184, 59, 94, 0.1) 0 1px, transparent 1px 100%),
+        linear-gradient(var(--paper), #fffdf8);
+      background-size: 100% 100%;
+      border: 1px solid var(--paper-edge);
+      border-radius: 12px;
+      box-shadow: 0 34px 80px rgba(47, 27, 35, 0.24);
+      transform: translate(-50%, 190px) scale(0.62) rotateX(16deg);
+      transform-origin: bottom center;
+      opacity: 0;
+      transition:
+        transform 900ms cubic-bezier(0.18, 1.2, 0.22, 1),
+        opacity 500ms ease,
+        z-index 1ms linear 520ms;
+    }
+
+    .letter::before {
+      content: "";
+      position: absolute;
+      inset: 20px;
+      border: 1px solid rgba(215, 170, 73, 0.5);
+      border-radius: 9px;
+      pointer-events: none;
+    }
+
+    .letter::after {
+      content: "Love";
+      position: absolute;
+      right: 40px;
+      bottom: 32px;
+      color: rgba(184, 59, 94, 0.08);
+      font: italic 700 74px/1 Georgia, "Times New Roman", serif;
+      pointer-events: none;
+    }
+
+    .letter-date,
+    .letter-signature {
+      font-size: 15px;
+      color: #69596b;
+    }
+
+    .letter-date {
+      text-align: right;
+      margin: 0 0 28px;
+    }
+
+    .letter h1 {
+      margin: 0 0 24px;
+      font-size: clamp(44px, 6vw, 64px);
+      line-height: 1;
+      letter-spacing: 0;
+      color: var(--deep-rose);
+      text-align: center;
+    }
+
+    .letter p {
+      margin: 0 0 17px;
+      font-size: clamp(19px, 2.25vw, 23px);
+      line-height: 1.68;
+    }
+
+    .letter-signature {
+      margin-top: 28px;
+    }
+
+    .signature-name {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--deep-rose);
+      font-size: 28px;
+    }
+
+    .envelope {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: min(94vw, 720px);
+      aspect-ratio: 1.65 / 1;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 26px 34px rgba(55, 30, 42, 0.24));
+      z-index: 4;
+      transition: transform 900ms cubic-bezier(0.18, 1.2, 0.22, 1);
+    }
+
+    .envelope-back,
+    .envelope-front,
+    .envelope-left,
+    .envelope-right,
+    .envelope-flap {
+      position: absolute;
+      inset: 0;
+    }
+
+    .envelope-back {
+      background: linear-gradient(155deg, #f8c9d2, #e9a9b8);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      border-radius: 10px;
+    }
+
+    .envelope-left {
+      z-index: 5;
+      background: linear-gradient(40deg, #eeaebc, #f7cbd4);
+      clip-path: polygon(0 0, 54% 54%, 0 100%);
+      border-radius: 10px 0 0 10px;
+    }
+
+    .envelope-right {
+      z-index: 5;
+      background: linear-gradient(320deg, #eaa3b4, #f8c9d2);
+      clip-path: polygon(100% 0, 46% 54%, 100% 100%);
+      border-radius: 0 10px 10px 0;
+    }
+
+    .envelope-front {
+      z-index: 6;
+      background: linear-gradient(180deg, #f8c7d0, #eda9b8);
+      clip-path: polygon(0 100%, 50% 43%, 100% 100%);
+      border-radius: 0 0 10px 10px;
+    }
+
+    .envelope-flap {
+      z-index: 7;
+      background: linear-gradient(180deg, #f7bec9, #d98298);
+      clip-path: polygon(0 0, 50% 62%, 100% 0);
+      border-radius: 10px 10px 4px 4px;
+      transform-origin: top center;
+      transition: transform 820ms cubic-bezier(0.2, 0.8, 0.22, 1);
+      backface-visibility: hidden;
+    }
+
+    .envelope-label {
+      position: absolute;
+      left: 50%;
+      top: 53%;
+      z-index: 8;
+      width: min(62%, 300px);
+      min-height: 82px;
+      display: grid;
+      place-items: center;
+      padding: 14px 18px;
+      transform: translate(-50%, -50%);
+      color: var(--deep-rose);
+      text-align: center;
+      font: 700 clamp(18px, 3.5vw, 28px)/1.12 Georgia, "Times New Roman", serif;
+      background: rgba(255, 250, 243, 0.78);
+      border: 1px solid rgba(127, 38, 61, 0.18);
+      border-radius: 8px;
+    }
+
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      z-index: 9;
+      width: 70px;
+      height: 70px;
+      display: grid;
+      place-items: center;
+      transform: translate(-50%, -50%) rotate(45deg);
+      border: 0;
+      border-radius: 18px;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--deep-rose), var(--rose));
+      box-shadow: 0 12px 24px rgba(127, 38, 61, 0.34);
+      transition: transform 260ms ease, opacity 260ms ease;
+    }
+
+    .seal span {
+      display: block;
+      transform: rotate(-45deg);
+      font: 700 28px/1 Arial, sans-serif;
+    }
+
+    .seal:hover {
+      transform: translate(-50%, -50%) rotate(45deg) scale(1.06);
+    }
+
+    .hearts {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      top: -40px;
+      color: var(--rose);
+      font: 700 var(--heart-size)/1 Arial, sans-serif;
+      opacity: 0;
+      text-shadow: 0 8px 18px rgba(127, 38, 61, 0.18);
+      animation: fallHeart var(--fall-time) linear forwards;
+    }
+
+    .flowers {
+      position: absolute;
+      inset: auto auto 30px 50%;
+      z-index: 0;
+      width: min(92vw, 720px);
+      height: 240px;
+      transform: translateX(-50%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .stem {
+      position: absolute;
+      bottom: 0;
+      width: 3px;
+      height: var(--stem-height);
+      background: var(--green);
+      transform: rotate(var(--stem-rotate));
+      transform-origin: bottom center;
+      border-radius: 999px;
+    }
+
+    .stem::before,
+    .stem::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 24px;
+      background: rgba(111, 141, 122, 0.55);
+      border-radius: 100% 0 100% 0;
+    }
+
+    .stem::before {
+      left: -15px;
+      top: 40%;
+      transform: rotate(-35deg);
+    }
+
+    .stem::after {
+      right: -15px;
+      top: 58%;
+      transform: rotate(125deg);
+    }
+
+    .flower {
+      position: absolute;
+      left: -12px;
+      top: -16px;
+      width: 28px;
+      height: 28px;
+      background: var(--blush);
+      border-radius: 50% 50% 45% 45%;
+      box-shadow:
+        -13px 4px 0 #f0a9ba,
+        13px 4px 0 #f0a9ba,
+        0 13px 0 #ed9dad,
+        0 0 0 6px rgba(255, 250, 243, 0.35);
+    }
+
+    .stem:nth-child(1) {
+      left: 7%;
+      --stem-height: 178px;
+      --stem-rotate: -12deg;
+    }
+
+    .stem:nth-child(2) {
+      left: 16%;
+      --stem-height: 134px;
+      --stem-rotate: 7deg;
+    }
+
+    .stem:nth-child(3) {
+      right: 10%;
+      --stem-height: 166px;
+      --stem-rotate: 13deg;
+    }
+
+    .stem:nth-child(4) {
+      right: 21%;
+      --stem-height: 128px;
+      --stem-rotate: -8deg;
+    }
+
+    .is-open .envelope-flap {
+      transform: rotateX(178deg);
+      z-index: 1;
+    }
+
+    .is-open .letter {
+      z-index: 12;
+      opacity: 1;
+      transform: translate(-50%, -68px) scale(1) rotateX(0);
+      transition-delay: 350ms, 350ms, 0ms;
+    }
+
+    .is-open .envelope {
+      transform: translateX(-50%) translateY(52px) scale(0.94);
+    }
+
+    .is-open .seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) rotate(45deg) scale(0.72);
+      pointer-events: none;
+    }
+
+    .is-open .envelope-label {
+      opacity: 0;
+      transition: opacity 250ms ease;
+    }
+
+    .reset-button {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 10;
+      min-width: 92px;
+      min-height: 42px;
+      padding: 0 16px;
+      color: var(--deep-rose);
+      background: rgba(255, 250, 243, 0.82);
+      border: 1px solid rgba(127, 38, 61, 0.18);
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .is-open .reset-button {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 300ms ease 1100ms;
+    }
+
+    @keyframes fallHeart {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -40px, 0) rotate(0deg);
+      }
+
+      10% {
+        opacity: 0.95;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .romance-app {
+        padding: 18px 10px;
+      }
+
+      .stage {
+        min-height: 830px;
+      }
+
+      .envelope-scene {
+        height: 800px;
+        min-height: 800px;
+      }
+
+      .letter {
+        bottom: 96px;
+        width: min(92vw, 520px);
+        min-height: 620px;
+        max-height: 650px;
+        padding: 38px 32px 40px;
+      }
+
+      .is-open .letter {
+        transform: translate(-50%, -62px) scale(1) rotateX(0);
+      }
+
+      .envelope-label {
+        min-height: 66px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 1ms !important;
+        scroll-behavior: auto !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="romance-app">
+    <div class="topbar">
+      <button class="open-button" type="button">Open my letter</button>
+    </div>
+
+    <section class="stage" aria-label="Animated romantic envelope">
+      <div class="flowers" aria-hidden="true">
+        <span class="stem"><span class="flower"></span></span>
+        <span class="stem"><span class="flower"></span></span>
+        <span class="stem"><span class="flower"></span></span>
+        <span class="stem"><span class="flower"></span></span>
+      </div>
+
+      <div class="envelope-scene">
+        <article class="letter">
+          <p class="letter-date">April 25, 2026</p>
+          <h1 id="letterTitle">My Love,</h1>
+          <p>To </p>
+          <p>The sweet corn</p>
+          <p>Adress:-Lion Cubs, Opposite Zenergy,  Suman Nagar, Chembur, Suman Nagar, Chembur</p>
+          <p>Subject :- Asking apologies for my behavior</p>
+
+          <p>Respected Sweetcorn madam </p>
+
+          <p>
+             I hope you are doing well ha sirf hope hi hai bhaki pata hai kuch doing
+             well nhi hai achaa chal ik your mad on me and i honestly deserve that
+             and i sincerely apologies for that i am mad just because of my insecurities
+             and ha mai koi rude vagera houva nhi hou i still love you the same i used to love you ❤️❤️ 
+          </p>
+            
+          <p>
+             I understand that my silence hurts you even that hurts me and i genuenly 
+             know how much u get hurt with that but at that i need thodsa pyaar and reassurance 
+             i really love you a lot bhaut jyad i can't explain in words from next time instead 
+             of disappearing i will communicate with you 
+          </p>
+
+          <p>
+             I hope u will forgive me ha karna hi padega HOD chitti bangaram ke liye itna sab jo 
+             karna padta hai please forgive me baby and voh our moments mai add karns plss i really 
+             want to see them plss add karde and plss forgive me i really love you a lot 
+          </p>
+          <p class="letter-signature">
+            Your's sincerely,<br>
+            <span class="signature-name">Pavan</span>
+          </p>
+        </article>
+
+        <div class="envelope">
+          <div class="envelope-back"></div>
+          <div class="envelope-flap"></div>
+          <div class="envelope-left"></div>
+          <div class="envelope-right"></div>
+          <div class="envelope-front"></div>
+          <div class="envelope-label">To my favorite person</div>
+          <button class="seal" type="button" aria-label="Open letter"><span>&hearts;</span></button>
+        </div>
+
+        <button class="reset-button" type="button">Close</button>
+        <div class="hearts" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const scene = document.querySelector(".envelope-scene");
+    const openButton = document.querySelector(".open-button");
+    const seal = document.querySelector(".seal");
+    const resetButton = document.querySelector(".reset-button");
+    const heartsLayer = document.querySelector(".hearts");
+    const letterTitle = document.getElementById("letterTitle");
+    let heartRainTimer = null;
+
+    const params = new URLSearchParams(window.location.search);
+    const loveName = params.get("name");
+
+    if (loveName) {
+      letterTitle.textContent = `${loveName},`;
+    }
+
+    function makeHeart() {
+      const heart = document.createElement("span");
+      const drift = Math.round(-80 + Math.random() * 160);
+      const spin = Math.round(-180 + Math.random() * 360);
+      const size = Math.round(16 + Math.random() * 28);
+      const fallTime = (3.8 + Math.random() * 3.2).toFixed(2);
+
+      heart.className = "heart";
+      heart.innerHTML = "&hearts;";
+      heart.style.left = `${Math.random() * 100}vw`;
+      heart.style.setProperty("--drift", `${drift}px`);
+      heart.style.setProperty("--spin", `${spin}deg`);
+      heart.style.setProperty("--heart-size", `${size}px`);
+      heart.style.setProperty("--fall-time", `${fallTime}s`);
+      heart.style.animationDelay = `${Math.random() * 0.55}s`;
+
+      heartsLayer.appendChild(heart);
+      heart.addEventListener("animationend", () => heart.remove());
+    }
+
+    function startHeartRain() {
+      for (let index = 0; index < 36; index += 1) {
+        window.setTimeout(makeHeart, index * 55);
+      }
+
+      heartRainTimer = window.setInterval(makeHeart, 150);
+      window.setTimeout(() => {
+        window.clearInterval(heartRainTimer);
+        heartRainTimer = null;
+      }, 5200);
+    }
+
+    function openEnvelope() {
+      if (scene.classList.contains("is-open")) {
+        return;
+      }
+
+      scene.classList.add("is-open");
+      openButton.textContent = "Letter opened";
+      startHeartRain();
+    }
+
+    function closeEnvelope() {
+      scene.classList.remove("is-open");
+      openButton.textContent = "Open my letter";
+      window.clearInterval(heartRainTimer);
+      heartRainTimer = null;
+      heartsLayer.replaceChildren();
+    }
+
+    openButton.addEventListener("click", openEnvelope);
+    seal.addEventListener("click", openEnvelope);
+    resetButton.addEventListener("click", closeEnvelope);
+  </script>
+</body>
+</html>
